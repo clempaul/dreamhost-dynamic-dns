@@ -6,28 +6,24 @@
 
 ---
 
-This script updates a DNS A record hosted by Dreamhost to your current IP
+This script updates a DNS A or AAAA record hosted by DreamHost to your current IP
 address via the Dreamhost API.
 
-You need to have generated an API key from the [web panel][panel] with
-permissions for the following requests:
+You need a new API key from the [web panel][panel] with these permissions:
 
 ```
-- dns-list_records
-- dns-remove_record
-- dns-add_record
+- dns:read
+- dns:write
 ```
 
-_WARNING: Do not rely on this script to always work perfectly!!
-Due to the lack of update\_record API request, we are forced to delete and
-then re-add. If there is a problem with the API, we could end up deleting
-a record and then fail to re-add it. If you have this in cron, it will
-likely update the next time the script is run, or you could just be left
-without a DNS record at all._
+The updater reads the current record with `GET /v1/dns/{domain}`. It updates
+an existing record with `PUT /v1/dns/{domain}`, or creates it with
+`POST /v1/dns/{domain}` when no matching A/AAAA record exists. DreamHost
+processes writes asynchronously; after acceptance, the script polls task
+status every five seconds and waits up to ten minutes for completion. It exits
+successfully only when DreamHost reports task status `success`.
 
-This script is dependant on the following executables:
-`bash` (this is a bash script after all), `wget` or `curl`,
-`uuidgen`, `grep`, `awk`, `sed`, and `dig`.
+This script depends on `bash`, `curl`, `jq`, `sed`, and `dig`.
 
 ## Usage
 
@@ -38,7 +34,7 @@ A sample configuration file is found below.
 
 ## SYNOPSIS
 
-`dynamicdns.bash [-Sdvlh46][-k API Key]
+`dynamicdns.bash [-Sdvlh46][-k API Key] [-D Domain]
  [-r Record] [-i New IP Address] [-L Logging (true/false)]`
 
 ## DESCRIPTION
@@ -73,6 +69,10 @@ The options are as follows:
 >__-r__ \<*Record*\>
 > The DNS Record to be updated.  
 >
+>__-D__ \<*Domain*\>
+> DNS zone to update, such as `example.com`. Set this explicitly for
+> multi-label zones such as `example.co.uk`.
+>
 >__-i__ \<*IP Address*\>
 > Specify the IPv4 Address to update the Record to.  
 > If no address is specified, the utility will use __dig__ to
@@ -96,4 +96,4 @@ You can easily add this to your crontab with an entry like
 
 - Allow disabling of error logging
 
-[panel]: https://panel.dreamhost.com/?tree=home.api
+[panel]: https://panel.dreamhost.com/?tree=api.dashboard
