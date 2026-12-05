@@ -167,7 +167,7 @@ function logStatus {
       logger -p syslog.alert -t "$(basename "$0")" "$MESSAGE"
     fi
   fi
-  if [ $VERBOSE = "true" ]; then
+  if [ "$VERBOSE" = "true" ]; then
     echo "$(basename "$0")" "$MESSAGE"
   fi
   return 0
@@ -176,21 +176,21 @@ function logStatus {
 function saveConfiguration {
   if [ -n "$1" ]; then
     sed -i -e "s/^KEY=.*$/KEY=$1/" "$CONFIG_FILE"
-    if [ $VERBOSE = "true" ]; then
+    if [ "$VERBOSE" = "true" ]; then
       echo "Saving KEY to configuration file"
     fi
   fi
 
   if [ -n "$2" ]; then
     sed -i -e "s/^RECORD=.*$/RECORD=$2/" "$CONFIG_FILE"
-    if [ $VERBOSE = "true" ]; then
+    if [ "$VERBOSE" = "true" ]; then
       echo "Saving RECORD to configuration file"
     fi
 
   fi
   if [ -n "$3" ]; then
     sed -i -e "s/^LOGGING=.*$/LOGGING=$3/" "$CONFIG_FILE"
-    if [ $VERBOSE = "true" ]; then
+    if [ "$VERBOSE" = "true" ]; then
       echo "Saving LOGGING to configuration file"
     fi
   fi
@@ -396,7 +396,7 @@ fi
 if [[ "$RECORD" == "$DOMAIN" ]]; then
   RECORD_NAME="@"
 elif [[ "$RECORD" == *".$DOMAIN" ]]; then
-  RECORD_NAME="${RECORD%.$DOMAIN}"
+  RECORD_NAME="${RECORD%."$DOMAIN"}"
 else
   RECORD_NAME="$RECORD"
 fi
